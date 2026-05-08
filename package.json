@@ -1,0 +1,21 @@
+{
+  "name": "om-to-mem-bridge",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Pi extension bridging pi-observational-memory compaction output into the pi-mem (claude-mem) worker for cross-session memory.",
+  "type": "module",
+  "main": "./index.ts",
+  "pi": {
+    "extensions": ["./index.ts"]
+  },
+  "scripts": {
+    "test": "bun test"
+  },
+  "peerDependencies": {
+    "@mariozechner/pi-coding-agent": "*",
+    "pi-observational-memory": "*"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.0.0"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "_comment": "Example Pi settings.json showing the recommended combined-mode configuration for pi-observational-memory + pi-mem + om-to-mem-bridge. Drop the relevant blocks into ~/.pi/agent/settings.json (global) or <repo>/.pi/settings.json (project-local). Project values override global values.",
+
+  "observational-memory": {
+    "_comment": "pi-observational-memory continues to own structured within-session memory. Defaults are usually fine; documented here for visibility.",
+    "passive": false
+  },
+
+  "pi-mem": {
+    "_comment": "pi-mem switches into combined mode: stop capturing every raw tool result, and only inject cross-session context once per session (and once after each compaction). Bridge-exported high-signal OM records still flow into pi-mem long-term storage.",
+    "captureToolResults": false,
+    "contextInjection": "session-start"
+  },
+
+  "om-to-mem-bridge": {
+    "_comment": "Opt-in bridge that forwards finalized OM compaction output to the pi-mem worker. Defaults to disabled. Set enabled:true once pi-observational-memory and the claude-mem worker are both running on this machine.",
+    "enabled": true,
+    "workerHost": "127.0.0.1",
+    "workerPort": 37777,
+    "relevanceFilter": ["high", "critical"],
+    "exportAllObservations": false,
+    "exportReflections": true
+  }
+}
