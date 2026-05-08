@@ -44,11 +44,40 @@ const PLATFORM_SOURCE = "om-bridge" as const;
 const FETCH_TIMEOUT_MS = 10_000;
 
 /**
- * Lazy import of pi-observational-memory's getMemoryState. Returning null
- * means OM is not installed or its module shape changed; the bridge degrades
- * to a no-op rather than crashing the host session.
+ * Lazy import of pi-observational-memory's bridge export surface (U4)
+ * with a fallback to the internal branch path for older installations.
+ * Returning null means OM is not installed or both module shapes are
+ * unavailable; the bridge degrades to a no-op rather than crashing the
+ * host session.
  */
 async function loadGetMemoryState(): Promise<((entries: unknown[]) => OMMemoryState) | null> {
+	// Prefer the stable surface added in U4.
+	try {
+		const mod = (await import("pi-observational-memory/src/bridge.js")) as {
+			getMemoryStateFromBranch?: (entries: unknown[]) => {
+				observations: OMMemoryState["committedObs"];
+				reflections: OMMemoryState["reflections"];
+				pendingObservations: OMMemoryState["pendingObs"];
+			};
+		};
+		if (typeof mod.getMemoryStateFromBranch === "function") {
+			const fn = mod.getMemoryStateFromBranch;
+			return (entries: unknown[]) => {
+				const snap = fn(entries);
+				return {
+					committedObs: snap.observations,
+					reflections: snap.reflections,
+					pendingObs: snap.pendingObservations,
+				};
+			};
+		}
+	} catch {
+		// fall through to legacy internal-path import
+	}
+
+	// Backwards-compat: pre-U4 OM versions only expose getMemoryState in
+	// src/branch.js. Keep this fallback so the bridge works against older
+	// installations.
 	try {
 		const mod = (await import("pi-observational-memory/src/branch.js")) as {
 			getMemoryState?: (entries: unknown[]) => OMMemoryState;
