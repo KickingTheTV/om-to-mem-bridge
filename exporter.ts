@@ -157,9 +157,17 @@ export interface ExportPayload {
 	kind: "observation" | "reflection";
 	content: string;
 	om_id?: string;
-	relevance?: Relevance;
+	/**
+	 * Worker v12.1.0+ reads `om_relevance` (not `relevance`) on the
+	 * /api/sessions/om-observations endpoint, so we send it with that name.
+	 */
+	om_relevance?: Relevance;
 	om_timestamp?: string;
-	source_entry_ids?: string[];
+	/**
+	 * Worker v12.1.0+ accepts either `om_source_entry_ids` or
+	 * `source_entry_ids` (via `??` fallback). We send the canonical name.
+	 */
+	om_source_entry_ids?: string[];
 	session_file?: string | null;
 }
 
@@ -179,9 +187,9 @@ export function formatExportPayload(rec: ExportRecord, ctx: ExportContext): Expo
 		kind: rec.kind,
 		content: rec.content,
 		om_id: rec.id,
-		relevance: rec.relevance,
+		om_relevance: rec.relevance,
 		om_timestamp: rec.timestamp,
-		source_entry_ids: rec.sourceEntryIds,
+		om_source_entry_ids: rec.sourceEntryIds,
 		session_file: ctx.sessionFile,
 	};
 }

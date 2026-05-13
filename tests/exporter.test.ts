@@ -200,9 +200,9 @@ describe("formatExportPayload", () => {
 			kind: "observation",
 			content: "an observation",
 			om_id: "abcdef012345",
-			relevance: "high",
+			om_relevance: "high",
 			om_timestamp: "2026-05-08 03:00",
-			source_entry_ids: ["entry-7"],
+			om_source_entry_ids: ["entry-7"],
 			session_file: "/tmp/sessions/foo.jsonl",
 		});
 	});
@@ -213,8 +213,8 @@ describe("formatExportPayload", () => {
 			{ contentSessionId: null, project: "pi-x", sessionFile: null },
 		);
 		expect(payload.om_id).toBeUndefined();
-		expect(payload.relevance).toBeUndefined();
-		expect(payload.source_entry_ids).toBeUndefined();
+		expect(payload.om_relevance).toBeUndefined();
+		expect(payload.om_source_entry_ids).toBeUndefined();
 		expect(payload.session_file).toBeNull();
 		expect(payload.contentSessionId).toBeNull();
 	});

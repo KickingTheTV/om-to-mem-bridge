@@ -107,7 +107,12 @@ function fireExport(
 	payload: Record<string, unknown>,
 	fetcher: Fetcher = defaultFetcher,
 ): void {
-	const url = `http://${cfg.workerHost}:${cfg.workerPort}/api/sessions/observations`;
+	// pi-mem (claude-mem) worker v12.1.0+ exposes a dedicated endpoint for
+	// OM bridge submissions. The older /api/sessions/observations endpoint is
+	// for tool-call observations and treats bridge payloads as missing
+	// tool_name/cwd, returning a 200 with status="skipped, private" so the
+	// bridge silently never persists. Always use the OM-specific endpoint.
+	const url = `http://${cfg.workerHost}:${cfg.workerPort}/api/sessions/om-observations`;
 	const controller = new AbortController();
 	const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
 

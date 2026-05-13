@@ -97,14 +97,19 @@ describe("runCompact", () => {
 		]);
 
 		// Worker URL is a single endpoint; provenance lives in the body.
-		expect(urls.every((u) => u.endsWith("/api/sessions/observations"))).toBe(true);
+		// Worker v12.1.0+ added /api/sessions/om-observations as the dedicated
+		// endpoint for bridge submissions (the older /observations endpoint
+		// silently rejected our payloads as privacy-skipped tool observations).
+		expect(urls.every((u) => u.endsWith("/api/sessions/om-observations"))).toBe(true);
 
 		const observationBodies = bodies.filter(
 			(b: any) => b.kind === "observation",
-		) as Array<{ kind: string; om_id: string; relevance: string; session_file: string }>;
+		) as Array<{ kind: string; om_id: string; om_relevance: string; session_file: string }>;
 		expect(observationBodies.map((b) => b.om_id).sort()).toEqual(["cccccccccccc", "dddddddddddd"]);
 		expect(observationBodies.every((b) => b.session_file === "/tmp/sessions/abc.jsonl")).toBe(true);
-		expect(observationBodies.every((b) => b.relevance === "high" || b.relevance === "critical")).toBe(true);
+		expect(
+			observationBodies.every((b) => b.om_relevance === "high" || b.om_relevance === "critical"),
+		).toBe(true);
 	});
 
 	test("dedupes repeat exports across multiple compactions", () => {
